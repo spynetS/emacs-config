@@ -194,6 +194,7 @@
   (keymap-set corfu-map "<backtab>" #'corfu-previous)
   (keymap-set corfu-map "RET" #'corfu-insert))
 
+(add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter)
 
 (use-package cape
   :ensure t
@@ -336,6 +337,7 @@
 (use-package rainbow-delimiters)
 (use-package smartparens)
 
+(setq dired-dwim-target t)
 (use-package diredfl
   :hook (dired-mode . diredfl-mode))
 

@@ -310,6 +310,7 @@ All package declarations and configurations.
   (keymap-set corfu-map "<backtab>" #'corfu-previous)
   (keymap-set corfu-map "RET" #'corfu-insert))
 
+(add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter)
 
 (use-package cape
   :ensure t
@@ -476,6 +477,7 @@ All package declarations and configurations.
 ** File Management
 
 #+begin_src emacs-lisp :tangle ~/.config/emacs/init.el
+(setq dired-dwim-target t)
 (use-package diredfl
   :hook (dired-mode . diredfl-mode))
 #+end_src
