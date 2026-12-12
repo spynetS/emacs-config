@@ -125,6 +125,30 @@ The main entry point that loads all other configuration modules.
 * Package Management (init.el)
 
 All package declarations and configurations.
+** Ghostel
+#+begin_src  emacs-lisp :tangle ~/.config/emacs/init.el
+(use-package ghostel
+  :hook (after-init . ghostel-status-indicator-mode)
+  :bind (("C-x m" . ghostel)
+         :map ghostel-semi-char-mode-map
+         ("C-s"  . consult-line)
+         ("C-k"  . my/ghostel-send-C-k-and-kill)
+         ;; I'm used to go up/down the shell history with M-n/p from eshell
+         ;; Simulate this behavior in ghostel by sending C-p and C-n
+         ("M-p" . (lambda () (interactive) (ghostel-send-key "p" "ctrl")))
+         ("M-n" . (lambda () (interactive) (ghostel-send-key "n" "ctrl"))))
+  :config
+  (defun my/ghostel-send-C-k-and-kill ()
+    "Send `C-k' to ghostel.
+Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
+    (interactive)
+    (kill-ring-save (point) (line-end-position))
+    (ghostel-send-key "k" "ctrl"))
+
+  (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer)))
+(setq ghostel-enable-file-detection t)
+#+end_src
+
 ** Overleaf
 #+begin_src emacs-lisp :tangle ~/.config/emacs/init.el
 (use-package overleaf
@@ -350,6 +374,9 @@ All package declarations and configurations.
 ;;   (parrot-mode))
 
 (use-package doom-modeline
+  :ensure t
+  :init
+  (doom-modeline-mode 1)
   :custom
   ;; Optional tweaks
   (doom-modeline-height 18)
@@ -645,8 +672,9 @@ All package declarations and configurations.
 #+end_src
 ** claude-code.el
 #+begin_src emacs-lisp :tangle ~/.config/emacs/init.el
-  (use-package claude-code)
-  (global-set-key (kbd "C-c c a") 'claude-code-transient)
+(use-package claude-code)
+(global-set-key (kbd "C-c c a") 'claude-code-transient)
+(setq claude-code-terminal-backend 'ghostel)
 #+end_src
 ** Request
 #+begin_src emacs-lisp  :tangle ~/.config/emacs/init.el

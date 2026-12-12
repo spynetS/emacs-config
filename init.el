@@ -36,6 +36,26 @@
 (when (file-exists-p custom-file)
   (load custom-file))
 
+(use-package ghostel
+  :hook (after-init . ghostel-status-indicator-mode)
+  :bind (("C-x m" . ghostel)
+         :map ghostel-semi-char-mode-map
+         ("C-s"  . consult-line)
+         ("C-k"  . my/ghostel-send-C-k-and-kill)
+         ;; I'm used to go up/down the shell history with M-n/p from eshell
+         ;; Simulate this behavior in ghostel by sending C-p and C-n
+         ("M-p" . (lambda () (interactive) (ghostel-send-key "p" "ctrl")))
+         ("M-n" . (lambda () (interactive) (ghostel-send-key "n" "ctrl"))))
+  :config
+  (defun my/ghostel-send-C-k-and-kill ()
+    "Send `C-k' to ghostel.
+Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
+    (interactive)
+    (kill-ring-save (point) (line-end-position))
+    (ghostel-send-key "k" "ctrl"))
+
+  (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer)))
+
 (use-package overleaf
   :ensure t
   :custom
@@ -230,6 +250,9 @@
 ;;   (parrot-mode))
 
 (use-package doom-modeline
+  :ensure t
+  :init
+  (doom-modeline-mode 1)
   :custom
   ;; Optional tweaks
   (doom-modeline-height 18)
@@ -458,8 +481,9 @@
        :stream t
        :models '(qwen2.5-coder:7b)))
 
-  (use-package claude-code)
-  (global-set-key (kbd "C-c c a") 'claude-code-transient)
+(use-package claude-code)
+(global-set-key (kbd "C-c c a") 'claude-code-transient)
+(setq claude-code-terminal-backend 'ghostel)
 
 (defun my/json-view (data)
   "Display DATA as formatted JSON in a dedicated buffer."
