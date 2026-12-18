@@ -55,6 +55,7 @@ Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
     (ghostel-send-key "k" "ctrl"))
 
   (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer)))
+(setq ghostel-enable-file-detection t)
 
 (use-package overleaf
   :ensure t
@@ -497,12 +498,12 @@ Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
         (js-json-mode)))
     (display-buffer buffer)))
 
-  (use-package esh-autosuggest
-  :hook (eshell-mode . esh-autosuggest-mode)
-  ;; If you have use-package-hook-name-suffix set to nil, uncomment and use the
-  ;; line below instead:
-  ;; :hook (eshell-mode-hook . esh-autosuggest-mode)
-  :ensure t)
+(use-package esh-autosuggest
+:hook (eshell-mode . esh-autosuggest-mode)
+;; If you have use-package-hook-name-suffix set to nil, uncomment and use the
+;; line below instead:
+;; :hook (eshell-mode-hook . esh-autosuggest-mode)
+:ensure t)
 
 (use-package dumb-jump
  :ensure t
@@ -522,7 +523,7 @@ Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
 	)
 (use-package consult-todo)
 
-  (setq mu4e-root-maildir (expand-file-name "~/Maildir/stensatter_mail"))
+(setq mu4e-root-maildir (expand-file-name "~/Maildir/stensatter_mail"))
   (setq mu4e-sent-folder   "/Sent"
         mu4e-trash-folder  "/Trash"
         mu4e-drafts-folder "/Drafts")
@@ -727,7 +728,7 @@ Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
 
 (global-set-key (kbd "C-.") 'rc/duplicate-line)
 
-  (defun increment(amnt)
+(defun increment(amnt)
 	(interactive)
  	(let ((bounds (bounds-of-thing-at-point 'number)))
 		(if bounds
@@ -1131,6 +1132,9 @@ Only displays for text-like modes (text, org, markdown)."
   (interactive)
   (find-file (concat (getenv "HOME") "/.config/emacs/readme.org")))
 
+(add-to-list 'auto-mode-alist
+             '("\\.l\\'" . go-mode))
+
 (use-package auctex
   :ensure t
   :defer t
@@ -1253,3 +1257,5 @@ Only displays for text-like modes (text, org, markdown)."
 		      "wtype" nil
 		      (thanos/wtype-text (buffer-string)))
 		     (delete-frame)))))
+
+

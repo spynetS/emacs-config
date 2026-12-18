@@ -125,6 +125,65 @@ The main entry point that loads all other configuration modules.
 * Package Management (init.el)
 
 All package declarations and configurations.
+** org-pomodoro
+#+begin_src emacs-lisp :tangle ~/.config/emacs/init.el
+(use-package org-pomodoro)
+
+(defun my/org-pomodoro-notify (title message)
+  (start-process "org-pomodoro-notify" nil
+                 "notify-send"
+                 title message))
+
+(defun my/org-pomodoro-started ()
+  (my/org-pomodoro-notify
+   "Pomodoro started"
+   "Time to focus!"))
+
+(defun my/org-pomodoro-finished ()
+  (my/org-pomodoro-notify
+   "Pomodoro finished"
+   "Time for a break!"))
+
+(defun my/org-pomodoro-break-finished ()
+  (my/org-pomodoro-notify
+   "Break finished"
+   "Time to focus again!"))
+
+(add-hook 'org-pomodoro-started-hook
+          #'my/org-pomodoro-started)
+
+(add-hook 'org-pomodoro-finished-hook
+          #'my/org-pomodoro-finished)
+
+(add-hook 'org-pomodoro-break-finished-hook
+          #'my/org-pomodoro-break-finished)
+          
+(defun my/play-sound (file)
+  (start-process "org-pomodoro-sound" nil
+                 "paplay" file))
+
+(defvar my/pomodoro-sound-dir
+  "/usr/share/sounds/freedesktop/stereo/")
+
+(add-hook 'org-pomodoro-started-hook
+          (lambda ()
+            (my/play-sound
+             (concat my/pomodoro-sound-dir "service-login.oga"))))
+
+(add-hook 'org-pomodoro-finished-hook
+          (lambda ()
+            (my/play-sound
+             (concat my/pomodoro-sound-dir "alarm-clock-elapsed.oga"))))
+
+(add-hook 'org-pomodoro-break-finished-hook
+          (lambda ()
+            (my/play-sound
+             (concat my/pomodoro-sound-dir "bell.oga"))))
+
+#+end_src
+
+
+
 ** Ghostel
 #+begin_src  emacs-lisp :tangle ~/.config/emacs/init.el
 (use-package ghostel
@@ -672,9 +731,9 @@ Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
 #+end_src
 ** claude-code.el
 #+begin_src emacs-lisp :tangle ~/.config/emacs/init.el
-(use-package claude-code)
-(global-set-key (kbd "C-c c a") 'claude-code-transient)
-(setq claude-code-terminal-backend 'ghostel)
+  (use-package claude-code)
+  (global-set-key (kbd "C-c c a") 'claude-code-transient)
+  (setq claude-code-terminal-backend 'ghostel)
 #+end_src
 ** Request
 #+begin_src emacs-lisp  :tangle ~/.config/emacs/init.el
@@ -1488,6 +1547,10 @@ Only displays for text-like modes (text, org, markdown)."
 #+end_src
 * Custom funcs
 #+begin_src emacs-lisp :tangle ~/.config/emacs/init.el
+
+(add-to-list 'auto-mode-alist
+             '("\\.l\\'" . go-mode))
+
 (use-package auctex
   :ensure t
   :defer t
@@ -1558,6 +1621,7 @@ Only displays for text-like modes (text, org, markdown)."
 #+end_src
 
 * Emacs everwhere
+
 This is a script that lets you edit any text by opening the text in a emacs buffer
 then when you are done editing it replaced the text
 
@@ -1619,6 +1683,13 @@ then when you are done editing it replaced the text
 		      (thanos/wtype-text (buffer-string)))
 		     (delete-frame)))))
 #+end_src
+
+* Neomacs
+          
+#+begin_src  emacs-lisp :tangle ~/.config/emacs/init.el 
+
+#+end_src
+
 
 * exwm
  ~/.config/emacs/init.el
